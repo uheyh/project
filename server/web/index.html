@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NovaRemote">
+<meta name="theme-color" content="#0a0c14">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<title>NovaRemote</title>
+</head>
+<body>
+
+<!-- Appairage (navigateur) -->
+<section id="login" class="hidden">
+  <div class="lcard">
+    <img src="icon-180.png" class="logo" alt="">
+    <h1>NovaRemote</h1>
+    <p class="sub">Entre le code d'appairage affiché dans la fenêtre NovaRemote du PC.</p>
+    <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16">
+    <button id="btnConnect" class="primary">Se connecter</button>
+    <p class="err" id="loginErr"></p>
+    <button id="btnBackApp" class="link hidden">← Mes PC</button>
+  </div>
+</section>
+
+<!-- Écran du PC -->
+<section id="stage" class="hidden"><canvas id="screen"></canvas></section>
+
+<!-- Accueil -->
+<section id="home" class="hidden">
+  <div class="sbar"><span id="clock">--:--</span><span class="sbname" id="pcname">PC</span><span class="sbr"><span id="netBadge" class="badge">Wi-Fi</span><span id="batt"></span></span></div>
+  <div class="hscroll" id="hscroll">
+    <div class="widget" id="widget">
+      <div class="wtop"><div class="wico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <div class="wtxt"><b id="wName">PC</b><span id="wSub">Connecté</span></div>
+        <button class="wgo" id="wScreen" aria-label="Afficher l'écran">Écran</button></div>
+      <div class="wacts">
+        <button data-act="upload"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>Envoyer</button>
+        <button data-act="paste"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4h6v3H9z"/></svg>Coller</button>
+        <button data-act="wins"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M18 8v8M21 10v4"/></svg>Fenêtres</button>
+        <button data-act="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verrouiller</button>
+      </div>
+    </div>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" placeholder="Rechercher une appli" autocomplete="off" spellcheck="false"></label>
+    <div class="grid" id="grid"><div class="loading">Chargement des applis…</div></div>
+  </div>
+  <nav class="dock" id="dockbar"></nav>
+</section>
+
+<!-- Barre d'accueil (geste) -->
+<div id="homebar" class="hidden"><span></span></div>
+
+<!-- Centre de contrôle -->
+<section id="cc" class="hidden">
+  <div class="ccpanel" id="ccpanel">
+    <div class="ccgrid">
+      <div class="tile wide seg" id="modes">
+        <button data-mode="tablet"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Tablette</button>
+        <button data-mode="trackpad"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 15h18M12 15v5"/></svg>Trackpad</button>
+        <button data-mode="pad"><svg viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.8 6.3l-.9 3.3a2.3 2.3 0 0 1-4 .8L15 16H9l-1.9 2.4a2.3 2.3 0 0 1-4-.8l-.9-3.3A5 5 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3"/></svg>Manette</button>
+      </div>
+      <button class="tile" data-act="kbd"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Clavier</button>
+      <button class="tile" data-act="wins"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M18 8v8M21 10v4"/></svg>Fenêtres</button>
+      <button class="tile" data-act="upload"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>Envoyer</button>
+      <button class="tile" data-act="paste"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4h6v3H9z"/></svg>Coller sur PC</button>
+      <button class="tile" data-act="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copier du PC</button>
+      <button class="tile" data-act="keys"><svg viewBox="0 0 24 24"><path d="M4 7h4v4H4zM10 7h4v4h-4zM16 7h4v4h-4zM4 13h16v4H4z"/></svg>Touches</button>
+      <button class="tile" data-act="desktop"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Bureau</button>
+      <button class="tile" data-act="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Rechercher</button>
+      <button class="tile" data-act="snip"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="2.5"/></svg>Capture</button>
+      <button class="tile" data-act="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verrouiller</button>
+      <div class="tile wide media">
+        <button data-key="mediaprev" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5 9 12l9 7z"/></svg></button>
+        <button data-key="mediaplay" aria-label="Lecture/Pause"><svg viewBox="0 0 24 24"><path d="M7 5v14l6-7zM15 5v14M19 5v14"/></svg></button>
+        <button data-key="medianext" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+        <span class="vsep"></span>
+        <button data-key="volumedown" aria-label="Volume -"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 12h4"/></svg></button>
+        <button data-key="volumemute" aria-label="Muet"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
+        <button data-key="volumeup" aria-label="Volume +"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 12h4M19 10v4"/></svg></button>
+      </div>
+      <div class="tile wide sl">
+        <span>Taille de l'interface</span>
+        <div class="seg3" id="uiSize"><button data-v="0">Compacte</button><button data-v="1">Normale</button><button data-v="2">Grande</button></div>
+      </div>
+      <div class="tile wide sl">
+        <span>Qualité de l'image <b id="qv"></b></span>
+        <input type="range" id="sQ" min="30" max="90" step="5">
+      </div>
+      <button class="tile wide" data-act="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Plus de réglages</button>
+      <button class="tile wide danger" data-act="quit"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Déconnecter</button>
+    </div>
+    <div class="ccgrab"></div>
+  </div>
+</section>
+
+<!-- Sélecteur de fenêtres -->
+<section id="switcher" class="hidden">
+  <div class="swhead"><b>Fenêtres ouvertes</b><span>Glisse une fenêtre vers le haut pour la fermer</span></div>
+  <div class="swrow" id="swrow"></div>
+</section>
+
+<!-- Réglages avancés -->
+<section id="settings" class="hidden">
+  <div class="sheet">
+    <header><h2>Réglages</h2><button id="setClose" class="link">OK</button></header>
+    <label>Résolution de l'image
+      <select id="sW"><option value="960">Économie</option><option value="1280">HD</option><option value="1600">HD+</option><option value="1920">Full HD</option><option value="0">Native</option></select></label>
+    <label>Images par seconde
+      <select id="sF"><option>15</option><option>30</option><option>45</option><option>60</option></select></label>
+    <label>Écran affiché <select id="sM"></select></label>
+    <label>Sensibilité du trackpad <b id="tv"></b><input type="range" id="sT" min="0.5" max="3" step="0.1"></label>
+    <label>Opacité de la manette <b id="ov"></b><input type="range" id="sO" min="0.15" max="1" step="0.05"></label>
+    <label class="chk"><input type="checkbox" id="sFill"> Image en plein écran (sans bandes noires)</label>
+    <label class="chk"><input type="checkbox" id="sN"> Défilement naturel (trackpad)</label>
+    <label class="chk"><input type="checkbox" id="sK"> Ouvrir le clavier dans les zones de texte</label>
+    <label class="chk"><input type="checkbox" id="sS"> Afficher les statistiques</label>
+    <div class="help">
+      <b>Gestes en mode Tablette</b><br>
+      1 doigt : toucher, faire défiler, appui long = clic droit.<br>
+      2 doigts : zoomer et déplacer l'image.<br>
+      Balayer depuis le <b>bas</b> : accueil · balayer et garder : fenêtres.<br>
+      Balayer depuis le <b>haut</b> : centre de contrôle.<br>
+      Bord <b>gauche</b> : retour · bord <b>droit</b> : notifications Windows.<br>
+      3 doigts : haut = toutes les fenêtres, bas = bureau, côtés = changer d'appli.<br>
+      Garder appuyé une appli sur l'accueil : l'ajouter au dock.
+    </div>
+  </div>
+</section>
+
+<!-- Manette virtuelle -->
+<section id="pad" class="hidden">
+  <div class="pbtn trig" data-b="LT" style="left:calc(14px + var(--sl));top:12px">LT</div>
+  <div class="pbtn trig" data-b="LB" style="left:calc(14px + var(--sl));top:64px">LB</div>
+  <div class="pbtn trig" data-b="RT" style="right:calc(14px + var(--sr));top:12px">RT</div>
+  <div class="pbtn trig" data-b="RB" style="right:calc(14px + var(--sr));top:64px">RB</div>
+  <div class="mid"><div class="pbtn small" data-b="BACK">⧉</div><div class="pbtn small" data-b="GUIDE">◉</div><div class="pbtn small" data-b="START">☰</div></div>
+  <div class="stick" id="stickL"><div class="knob"></div></div>
+  <div class="dpad" id="dpad"><span class="d up">▲</span><span class="d down">▼</span><span class="d left">◀</span><span class="d right">▶</span></div>
+  <div class="stick" id="stickR"><div class="knob"></div></div>
+  <div class="abxy" id="abxy"><span class="fb Y" data-b="Y">Y</span><span class="fb B" data-b="B">B</span><span class="fb A" data-b="A">A</span><span class="fb X" data-b="X">X</span></div>
+</section>
+
+<!-- Clavier -->
+<div id="keybar" class="hidden"><div class="row" id="keyrow"></div></div>
+<textarea id="kbi" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></textarea>
+<input type="file" id="file" multiple class="hidden">
+
+<div id="uploads" class="hidden"></div>
+<div id="kbhint" class="hidden">Zone de texte : touche ici pour écrire</div>
+<div id="stats" class="hidden"></div>
+<div id="toast"></div>
+<div id="overlay" class="hidden"><div class="spinner"></div><p id="overlayMsg">Connexion…</p></div>
+
+<script src="app.js"></script>
+</body>
+</html>

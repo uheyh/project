@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaRemote</title>
+<link rel="icon" href="icon.png">
+<style>
+/* Fenêtre PC façon Windows 11 : fond mica, cartes nettes, un seul accent bleu. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef1f6,#14161c);--card:light-dark(#ffffff,#1d2028);--line:light-dark(#e1e5ee,#2b2f3a);
+  --ink:light-dark(#151821,#eceef3);--mut:light-dark(#5d6476,#9aa1b2);--acc:light-dark(#2f5fe6,#6d8dff);
+  --ok:light-dark(#127a46,#3ddc97);--warn:light-dark(#9a6200,#ffc34d);--bad:light-dark(#c2283a,#ff6b7a);
+  --soft:light-dark(#f4f6fa,#23262f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;min-height:34px}
+button:hover{background:var(--soft)}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}button.primary:hover{filter:brightness(1.08)}
+button.danger{color:var(--bad)}
+.wrap{max-width:1080px;margin:auto;padding:22px 24px 30px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+header img{width:44px;height:44px;border-radius:11px}
+header h1{font:600 22px "Segoe UI Variable Display","Segoe UI",sans-serif;margin:0}
+#name{color:var(--mut);cursor:text;border-bottom:1px dashed transparent}#name:hover{border-color:var(--mut)}
+.pill{margin-left:auto;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font:600 15px "Segoe UI Variable Display","Segoe UI",sans-serif;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;font-weight:400}
+.mut{color:var(--mut)}
+.hero{grid-row:span 2;display:flex;flex-direction:column}
+.code{font:600 clamp(30px,4.6vw,46px)/1.1 "Cascadia Mono","Consolas",ui-monospace,monospace;letter-spacing:.06em;margin:6px 0 4px;user-select:all;word-break:break-all}
+.steps{margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;margin:8px 0}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:600;font-size:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row+.row{margin-top:10px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.empty{color:var(--mut);padding:4px 0}
+.switch{position:relative;width:42px;height:22px;flex:none}
+.switch input{appearance:none;width:42px;height:22px;margin:0;border-radius:11px;background:var(--line);cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:var(--acc)}.switch input:checked::after{transform:translateX(20px)}
+.opt{display:flex;align-items:center;gap:12px;padding:8px 0}
+.opt+.opt{border-top:1px solid var(--line)}
+.opt div{flex:1}
+.phone{display:flex;gap:16px;align-items:center}
+.phone svg{flex:none}
+details{margin-top:14px}summary{cursor:pointer;color:var(--mut);padding:6px 0}
+#log{background:var(--soft);border-radius:10px;padding:10px 12px;height:220px;overflow:auto;font:12.5px/1.6 "Cascadia Mono",Consolas,monospace;white-space:pre-wrap}
+footer{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--mut)}
+footer .sp{flex:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;transition:.2s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.hero{grid-row:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.png" alt="">
+    <div>
+      <h1>NovaRemote</h1>
+      <div id="name" title="Cliquer pour renommer">…</div>
+    </div>
+    <div class="pill"><span class="dot" id="stDot"></span><span id="stTxt">Démarrage…</span></div>
+  </header>
+
+  <div class="grid">
+    <section class="card hero">
+      <h2>Code d'appairage</h2>
+      <div class="mut">À taper une seule fois dans l'appli iPhone. Ensuite, le téléphone retrouve ce PC tout seul, chez toi comme en 4G.</div>
+      <div class="code" id="code">…</div>
+      <div class="row">
+        <button class="primary" id="copy">Copier le code</button>
+        <button id="newcode">Nouveau code</button>
+      </div>
+      <ol class="steps">
+        <li><span>Ouvre <b>NovaRemote</b> sur l'iPhone et touche <b>+</b>.</span></li>
+        <li><span>Tape ce code. Le nom du PC apparaît, touche-le.</span></li>
+        <li><span>C'est tout : tu retrouves ton PC à chaque ouverture, où que tu sois.</span></li>
+      </ol>
+      <div class="mut" style="margin-top:auto;padding-top:14px">Sans l'appli : ouvre <b id="lanUrl">…</b> dans Safari (même Wi-Fi), ou l'adresse Internet ci-contre.</div>
+    </section>
+
+    <section class="card">
+      <h2>Connexion <span class="r"><label class="switch" title="Accès par Internet"><input type="checkbox" id="inet"></label></span></h2>
+      <dl class="kv">
+        <dt>Internet</dt><dd id="inetTxt">…</dd>
+        <dt>Adresse</dt><dd id="inetUrl" class="mut">—</dd>
+        <dt>Wi-Fi local</dt><dd id="lan">…</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Appareils connectés <span class="r"><button id="kick" style="padding:3px 10px;min-height:28px">Tout déconnecter</button></span></h2>
+      <ul class="list" id="sessions"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Écran du téléphone</h2>
+      <div class="phone">
+        <svg width="46" height="76" viewBox="0 0 46 76" aria-hidden="true"><rect x="2" y="2" width="42" height="72" rx="9" fill="none" stroke="currentColor" stroke-width="3" opacity=".55"/><rect x="8" y="10" width="30" height="52" rx="3" fill="var(--acc)" opacity=".25" id="phoneFill"/><rect x="18" y="66" width="10" height="3" rx="1.5" fill="currentColor" opacity=".5"/></svg>
+        <div>
+          <div id="phTxt">…</div>
+          <div class="mut" id="phSub">Un écran Windows rien que pour le téléphone, à sa taille. L'écran du PC ne change pas.</div>
+          <div class="row" style="margin-top:10px"><button class="primary" id="phSetup">Installer l'écran téléphone</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Fichiers reçus <span class="r"><button id="openUp" style="padding:3px 10px;min-height:28px">Ouvrir le dossier</button></span></h2>
+      <ul class="list" id="recv"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Options</h2>
+      <div class="opt"><div><b>Démarrer avec Windows</b><div class="mut">NovaRemote se lance en arrière-plan, prêt pour ton téléphone.</div></div><label class="switch"><input type="checkbox" id="auto"></label></div>
+      <div class="opt"><div><b>Manette</b><div class="mut" id="padTxt">…</div></div></div>
+      <div class="opt"><div><b>Tactile Windows</b><div class="mut" id="touchTxt">…</div></div></div>
+    </section>
+  </div>
+
+  <details>
+    <summary>Journal</summary>
+    <div id="log"></div>
+  </details>
+
+  <footer>
+    <span id="ver"></span><span class="sp"></span>
+    <button id="openDir">Dossier de l'appli</button>
+    <button class="danger" id="quit">Quitter NovaRemote</button>
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); };
+const act = (a, v) => fetch('api/action', { method: 'POST', headers: { 'X-Nova-Local': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ a, v }) }).then(r => r.json()).catch(() => ({ ok: false }));
+let st = null, logN = 0;
+
+function render(s) {
+  s.sessions = s.sessions || []; s.lan = s.lan || []; s.received = s.received || [];
+  st = s;
+  $('#name').textContent = s.name; $('#code').textContent = s.code; $('#ver').textContent = 'Version ' + s.version;
+  const lan = s.lan.map(ip => `${ip}:${s.port}`);
+  $('#lan').textContent = lan.join(' · ') || 'aucun réseau'; $('#lanUrl').textContent = lan[0] ? 'http://' + lan[0] : '—';
+  const i = s.internet, online = !!i.url;
+  $('#inet').checked = !i.off;
+  $('#inetTxt').innerHTML = i.off ? 'désactivé' : online ? `<b style="color:var(--ok)">en ligne</b>${i.announced ? ' · annoncé à ' + esc(i.announced) : ''}${i.announceErr ? ' · <span style="color:var(--warn)">annonce : ' + esc(i.announceErr) + '</span>' : ''}` : esc(i.state);
+  $('#inetUrl').textContent = online ? i.url : '—';
+  const dot = $('#stDot');
+  dot.className = 'dot ' + (online ? 'ok' : i.off ? 'warn' : 'warn');
+  $('#stTxt').textContent = s.sessions.length ? `${s.sessions.length} appareil${s.sessions.length > 1 ? 's' : ''} connecté${s.sessions.length > 1 ? 's' : ''}` : online ? 'Prêt, accessible partout' : i.off ? 'Prêt, Wi-Fi seulement' : 'Prêt, Internet en cours…';
+  $('#sessions').innerHTML = s.sessions.length ? s.sessions.map(x => `<li><span class="dot ok"></span><div style="flex:1"><b>${esc(x.device || 'Téléphone')}</b><div class="mut">${x.remote ? 'par Internet' : 'Wi-Fi local'} · ${esc(x.ip)} · depuis ${esc(x.since)}</div></div></li>`).join('') : '<li class="empty">Aucun appareil pour l\'instant.</li>';
+  $('#phTxt').innerHTML = s.phoneScreen ? `<b style="color:var(--ok)">Prêt</b> · ${s.phoneW}×${s.phoneH}` : '<b>Pas encore installé</b>';
+  $('#phSetup').textContent = s.phoneScreen ? 'Réinstaller / ajouter des tailles' : 'Installer l\'écran téléphone';
+  $('#phSetup').className = s.phoneScreen ? '' : 'primary';
+  $('#phoneFill').setAttribute('opacity', s.phoneScreen ? '.55' : '.18');
+  $('#recv').innerHTML = s.received && s.received.length ? s.received.map(f => `<li><div style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</div><span class="mut">${(f.size / 1e6).toFixed(1)} Mo · ${esc(f.t)}</span></li>`).join('') : '<li class="empty">Envoie des photos ou fichiers depuis le centre de contrôle du téléphone.</li>';
+  $('#auto').checked = s.autostart;
+  $('#padTxt').textContent = s.vigem ? 'Vraie manette Xbox virtuelle (ViGEmBus).' : 'Simulée au clavier et à la souris. Pour une vraie manette Xbox, voir le guide.';
+  $('#touchTxt').textContent = s.touch ? 'Disponible : tes doigts touchent directement Windows.' : 'Indisponible, la souris est utilisée à la place.';
+}
+async function poll() {
+  try {
+    render(await (await fetch('api/status')).json());
+    const l = await (await fetch('api/logs?since=' + logN)).json();
+    if (l && l.length) { const box = $('#log'); const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 4; for (const x of l) { box.textContent += `[${x.t}] ${x.m}\n`; logN = x.n; } if (end) box.scrollTop = box.scrollHeight; }
+  } catch (e) { $('#stTxt').textContent = 'NovaRemote est fermé'; $('#stDot').className = 'dot bad'; }
+}
+$('#copy').onclick = () => { navigator.clipboard.writeText(st.code).then(() => toast('Code copié'), () => toast(st.code)); };
+$('#newcode').onclick = async () => { if (!window.confirm || confirm('Créer un nouveau code ? Les téléphones déjà appairés devront saisir le nouveau.')) { await act('newcode'); poll(); toast('Nouveau code créé'); } };
+$('#inet').onchange = async e => { await act('internet', e.target.checked ? 'on' : 'off'); poll(); };
+$('#auto').onchange = async e => { const r = await act('autostart', e.target.checked ? 'on' : 'off'); toast(r.ok ? (e.target.checked ? 'Lancement avec Windows activé' : 'Lancement avec Windows désactivé') : 'Impossible : ' + (r.m || '')); poll(); };
+$('#kick').onclick = async () => { await act('disconnect'); poll(); };
+$('#phSetup').onclick = async () => { const r = await act('phone_setup'); toast(r.ok ? 'Accepte la fenêtre administrateur qui s\'ouvre' : 'Impossible : ' + (r.m || '')); };
+$('#openUp').onclick = () => act('open_uploads');
+$('#openDir').onclick = () => act('open_folder');
+$('#quit').onclick = async () => { await act('quit'); $('#stTxt').textContent = 'NovaRemote est fermé'; $('#stDot').className = 'dot bad'; setTimeout(() => window.close(), 400); };
+$('#name').onclick = async () => { const v = prompt('Nom de ce PC', st.name); if (v) { await act('rename', v); poll(); } };
+poll(); setInterval(poll, 2000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+name: NovaRemote
+options:
+  bundleIdPrefix: com.novaremote
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  NovaRemote:
+    type: application
+    platform: iOS
+    sources:
+      - NovaRemote
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.novaremote.app
+        PRODUCT_NAME: NovaRemote
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "2"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_BITCODE: NO
+    info:
+      path: NovaRemote/Info.plist
+      properties:
+        CFBundleDisplayName: NovaRemote
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: "NovaRemote se connecte à ton PC pour afficher son écran et le contrôler."
+        NSCameraUsageDescription: "Pour prendre une photo et l'envoyer sur ton PC."
+        NSPhotoLibraryUsageDescription: "Pour choisir des photos à envoyer sur ton PC."
+        ITSAppUsesNonExemptEncryption: false

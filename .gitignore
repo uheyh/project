@@ -1,0 +1,5 @@
+ios/build/
+ios/*.xcodeproj/
+ios/Payload/
+*.ipa
+novaremote-config.json
