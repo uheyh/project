@@ -87,10 +87,20 @@ func hideCmd(c *exec.Cmd) {
 }
 
 func openDashboard(url string) {
-	c := exec.Command("cmd", "/c", "start", "", "msedge", "--app="+url, "--window-size=1040,780")
-	hideCmd(c)
-	if c.Run() != nil {
-		shellOpen("open", url, "")
+	// Edge en mode appli (fenêtre sans barre d'adresse), sinon le navigateur par défaut
+	for _, p := range []string{
+		filepath.Join(os.Getenv("ProgramFiles(x86)"), `Microsoft\Edge\Application\msedge.exe`),
+		filepath.Join(os.Getenv("ProgramFiles"), `Microsoft\Edge\Application\msedge.exe`),
+		filepath.Join(os.Getenv("LOCALAPPDATA"), `Microsoft\Edge\Application\msedge.exe`),
+	} {
+		if _, err := os.Stat(p); err == nil {
+			if exec.Command(p, "--app="+url, "--window-size=1040,780").Start() == nil {
+				return
+			}
+		}
+	}
+	if shellOpen("open", url, "") != nil {
+		showError("NovaRemote est lancé.\nOuvre " + url + " dans ton navigateur pour voir sa fenêtre.")
 	}
 }
 

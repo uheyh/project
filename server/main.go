@@ -391,6 +391,13 @@ func cachedIcon(path string) ([]byte, error) {
 // ---------- Démarrage ----------
 
 func main() {
+	defer func() {
+		if r := recover(); r != nil {
+			logf("ERREUR FATALE : %v", r)
+			showError(fmt.Sprintf("NovaRemote a rencontré une erreur au démarrage :\n\n%v\n\nEnvoie ce message à ton assistant.", r))
+			os.Exit(1)
+		}
+	}()
 	background := flag.Bool("background", false, "démarrer sans ouvrir la fenêtre")
 	port := flag.Int("port", 0, "port d'écoute (défaut 8765)")
 	flag.Parse()
